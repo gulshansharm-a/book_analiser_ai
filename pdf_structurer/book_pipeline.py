@@ -7,9 +7,9 @@ import base64
 import json
 import logging
 from pathlib import Path
+from urllib.request import Request, urlopen
 
 import pymupdf
-import requests
 
 from academic import ROLES
 
@@ -133,11 +133,12 @@ def stream_chat(base, payload, root, chunk_no):
     """Stream model output so UI/log can show live progress."""
     partial = root / 'live.partial.txt'
     partial.write_text(f'chunk {chunk_no}: waiting for model...\n', encoding='utf-8')
-    req = dict(payload, stream=True)
+    req = Request(base + '/api/chat', data=json.dumps(dict(payload, stream=True)).encode(),
+                  headers={'Content-Type': 'application/json'})
     raw = []
-    with requests.post(base + '/api/chat', json=req, stream=True, timeout=(15, 900)) as resp:
-        resp.raise_for_status()
-        for line in resp.iter_lines():
+    with urlopen(req, timeout=900) as resp:
+        for line in resp:
+            line = line.strip()
             if not line:
                 continue
             data = json.loads(line)
