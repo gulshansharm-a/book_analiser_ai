@@ -1,0 +1,7 @@
+#!/bin/bash
+set -e
+MODEL="${PDF_MODEL:-gemma4:q4}"
+exec python3 /opt/pdf_structurer/pdf_structurer.py \
+  --backend ollama \
+  --model "$MODEL" \
+  "$@"
